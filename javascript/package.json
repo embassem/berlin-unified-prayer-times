@@ -1,7 +1,7 @@
 {
   "name": "berlin-unified-prayer-times",
   "version": "0.1.0",
-  "description": "Berlin unified prayer times \u2014 cross-language package infrastructure",
+  "description": "Independent Berlin prayer-time calculator and documented 2027 timetable reconstruction",
   "type": "module",
   "license": "MIT",
   "author": "Bassem Tourky",
@@ -16,13 +16,16 @@
   "types": "./src/index.d.ts",
   "files": [
     "src",
+    "scripts",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --check src/index.mjs && npm test && npm run test:types",
-    "test:types": "tsc -p tsconfig.json"
+    "verify": "node scripts/verify.mjs",
+    "check": "node --check src/index.mjs && node --check src/solar.mjs && node --check scripts/verify.mjs && npm test && npm run test:types",
+    "test:types": "tsc -p tsconfig.json",
+    "export": "node scripts/export.mjs"
   },
   "keywords": [
     "prayer-times",
@@ -38,7 +41,8 @@
   "private": true,
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/embassem/berlin-unified-prayer-times.git"
+    "url": "git+https://github.com/embassem/berlin-unified-prayer-times.git",
+    "directory": "javascript"
   },
   "bugs": {
     "url": "https://github.com/embassem/berlin-unified-prayer-times/issues"
