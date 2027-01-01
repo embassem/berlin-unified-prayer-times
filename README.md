@@ -23,7 +23,7 @@ npm pack --dry-run --ignore-scripts
 swift test
 swift test --package-path swift
 
-# JDK 17, Gradle 8.12
+# JDK 17, Gradle 9.9.4
 gradle -p kotlin --no-daemon clean build
 ```
 
