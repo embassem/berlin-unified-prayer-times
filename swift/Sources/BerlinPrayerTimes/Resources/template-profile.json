@@ -1,0 +1,91 @@
+{
+  "solarTemplateYear": 2023,
+  "latitude": 52.52,
+  "longitude": 13.375,
+  "timezone": "Europe/Berlin",
+  "fajrAngle": 18,
+  "ishaAngle": 16,
+  "horizonAngle": 0.833,
+  "asrShadowFactor": 1,
+  "temkinMinutes": {
+    "fajr": 0,
+    "sunrise": -7,
+    "dhuhr": 5,
+    "asr": 4,
+    "maghrib": 7,
+    "isha": 0
+  },
+  "ratio": 0.17360492771904776,
+  "anchor": "05-18",
+  "fourierPeriod": 365.2422,
+  "solarTimeSecondsCoefficients": [
+    0.3863697520434306,
+    -0.2283946146579809,
+    -0.4816218780931493,
+    -0.4507651998418984,
+    -0.025286502236416236,
+    -0.8939514128107283,
+    -0.5447342321425228,
+    0.5991626010294993,
+    -0.13001897598179032,
+    1.0486194486375848,
+    0.8173198981189546
+  ],
+  "solarDeclinationArcsecondCoefficients": [
+    -0.7993537742014085,
+    9.996563758095157,
+    3.3330991869298496,
+    -1.1955193884749342,
+    -2.302257944608256,
+    0.11194488554891409,
+    0.024960383593741742,
+    -0.9482947983361132,
+    1.6903427247854592,
+    0.4662211194581044,
+    -1.5353984885715593
+  ],
+  "transitions": {
+    "fajr": {
+      "spring": {
+        "first": "04-19",
+        "last": "05-16",
+        "interceptUtcMinutes": 106.33333333333334,
+        "changeOverPeriodMinutes": -17.999999999999996
+      },
+      "core": {
+        "first": "05-17",
+        "last": "07-27"
+      },
+      "autumn": {
+        "first": "07-28",
+        "last": "08-28",
+        "interceptUtcMinutes": 98.08333333333329,
+        "changeOverPeriodMinutes": 18.944444444444482
+      }
+    },
+    "isha": {
+      "spring": {
+        "first": "04-20",
+        "last": "05-19",
+        "interceptUtcMinutes": 1209.3846153846152,
+        "changeOverPeriodMinutes": 20.076923076924853
+      },
+      "core": {
+        "first": "05-20",
+        "last": "07-28"
+      },
+      "autumn": {
+        "first": "07-29",
+        "last": "08-22",
+        "interceptUtcMinutes": 1236.6842105263156,
+        "changeOverPeriodMinutes": -17.68421052631469
+      }
+    }
+  },
+  "score": {
+    "full": 2190,
+    "total": 2190,
+    "holdout": 1082,
+    "holdoutTotal": 1092
+  }
+}

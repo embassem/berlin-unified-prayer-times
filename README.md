@@ -1,38 +1,100 @@
 # Berlin Unified Prayer Times
 
-An independent, open-source project for calculating Berlin prayer times using documented European unified criteria, with reproducible calendar validation in JavaScript/TypeScript, Swift and Kotlin.
+Independent, open-source research library for Berlin prayer times. Same solar
+model, published criteria, and explicit fitted profile across JavaScript /
+TypeScript, Swift and Kotlin. **Not an official mosque, MAWAQIT, Diyanet,
+ECFR or IGGÖ product.**
 
-**Status: infrastructure only.** This initial pull request establishes the build and test toolchain. The prayer-time algorithm, sources, calendar comparison, and cross-language parity tests will be added in subsequent pull requests. No package is published yet, and this is not an official mosque timetable.
+## What this library actually does
 
-## Repository structure
+| Mode | Purpose |
+|---|---|
+| `published-criteria` (default) | Date-specific solar calculation and high-latitude estimation based on the published European principles. The exact software interpolation is not published; this is an independent approximation. |
+| `reconstructed-2027` | Mathematically reconstructs the six values on every date of the independently downloaded 2027 Berlin mosque calendar. Includes a 2023 solar template, one small shared seasonal ephemeris fit and four linear transition segments. No per-day fixes or table lookup. Restricted to 2027. |
 
-- `src/`, `test/` — JavaScript ESM package and TypeScript declarations.
-- `Package.swift`, `swift/` — native Swift package, also importable from the repository root.
-- `kotlin/` — Kotlin Multiplatform library scaffold with shared source sets (JVM, macOS ARM64, iOS ARM64 and iOS simulator ARM64).
-- `.github/workflows/ci.yml` — pull request and main-branch CI.
+Both return civil times in Europe/Berlin, UTC instants and origin/status for each
+prayer. Sunrise is included in the six values, but excluded from the five adhan
+events.
 
-## Local checks
+## Accuracy, honestly stated
 
-```sh
-# Node.js 26 LTS (26.15.1 in .nvmrc; CI also checks Node 22/24 compatibility)
-npm ci --ignore-scripts
-npm run check
-npm pack --dry-run --ignore-scripts
+- Separately downloaded Seituna and Arresalah 2027 calendar exports both match
+  **2,190/2,190** minute values, 365/365 complete days, when the reconstructed
+  mode is fitted to their common table.
+- Interleaved holdout: **1,082/1,092 (99.08%)**, fitting coefficients only to
+  the remaining 183 dates and using the model structure already derived from
+  this dataset. Not an independent future-year validation.
+- Unfitted published-criteria mode: **1,996/2,190 (91.14%)** for the same
+  calendar. No discrepancy exceeds two minutes.
+- The 2028 PDF exports duplicate the 2027 month/day values and clock-change
+  schedule, so they are not valid ground truth for a 2028 forecast. The engine
+  generates all 366 actual dates, computes DST using IANA time-zone rules and
+  refuses the 2027 fitted mode for 2028.
+- 100% is reproduction of the published 2027 table, **not** evidence that the
+  precise official implementation or future dates have been recovered.
 
-# Xcode 27.3 / Swift 6.4
-swift test
-swift test --package-path swift
+## Repository layout
 
-# JDK 25 LTS, Gradle 9.9.4, Kotlin Multiplatform 2.5.0
-gradle -p kotlin --no-daemon clean jvmTest jvmJar
-# Apple Silicon with Xcode 27.3
-gradle -p kotlin --no-daemon macosArm64Test compileKotlinIosArm64 compileKotlinIosSimulatorArm64
+- [`javascript/`](javascript/README.md) — JavaScript ESM library and TypeScript declarations.
+- [`swift/`](swift/README.md) — native Swift package (root manifest supports SwiftPM Git dependencies).
+- [`kotlin/`](kotlin/README.md) — Kotlin Multiplatform library.
+- `docs/` and `scripts/fit.py` — shared methodology, references, and calibration reproducer.
+
+## JavaScript and TypeScript
+
+From the repository root:
+```bash
+npm --prefix javascript ci --ignore-scripts
+npm --prefix javascript run check
+```
+The npm package remains marked private until an explicit registry release. For local or Git-checkout installation, import by its package name:
+
+```ts
+import { calculateBerlinDay, calculateBerlinYear, ADHAN_PRAYERS } from 'berlin-unified-prayer-times';
+
+const day = calculateBerlinDay('2027-06-21', { mode: 'reconstructed-2027' });
+console.log(day.times.isha); // "22:52"
+console.log(day.instants.isha); // "2027-06-21T20:52:00.000Z"
+const future = calculateBerlinYear(2028); // approximation, not an official timetable
 ```
 
-The Kotlin shared source sets are infrastructure only; the existing JVM-oriented calculator will need a platform-neutral port before native numeric parity can be claimed. The iOS CI tasks compile libraries for devices and simulators; they do not run on a physical iPhone. The native Swift package remains independent.
+## Swift and Kotlin
 
-The initial tests are build/import smoke checks only. They are not evidence of prayer-time accuracy. CI does not publish artifacts to package registries.
+See [Swift](swift/README.md) and [Kotlin Multiplatform](kotlin/README.md) for native package setup, API and test commands. The shared model specification is `javascript/src/template-profile.json`.
+Ports must match the complete year output, not merely their sample dates.
 
-## License
+## Reproduce the result with your own calendar
 
-MIT. See [LICENSE](LICENSE). External source publications, calendars and audio recordings are not included or relicensed.
+No full third-party reference calendars or PDFs are distributed in this source
+package. Obtain lawful copies using the original links in
+[Sources](docs/SOURCES.md), transcribe to the documented CSV format and run:
+
+```bash
+npm --prefix javascript run verify -- /path/to/seituna-2027.csv 2027 reconstructed-2027
+npm --prefix javascript run verify -- /path/to/arresalah-2027.csv 2027 reconstructed-2027
+python3 scripts/fit.py /path/to/seituna-2027.csv --profile-out reproduction.json
+```
+
+The verify command checks all six cells for every date and fails unless they
+all match and the basic clock audit passes. The optional reproducer uses
+NumPy and SciPy and regenerates the same global profile; it does not fetch any
+API or use private data. If a mosque publishes a different table, preserve its
+separate identity and don't silently substitute the fitted schedule.
+
+## Documentation
+
+- [Calculation and reverse-engineering methodology](docs/METHOD.md)
+- [Declarations, angle amendment, and source references](docs/SOURCES.md)
+- [Benchmark and validation](docs/VALIDATION.md)
+- [Cross-language parity](docs/PARITY.md)
+- [Arabic overview](README.ar.md)
+
+## License and use
+
+Original software and original documentation: [MIT](LICENSE).
+Linked third-party documents and mosque tables retain their respective rights;
+the code license does not license or authorize redistribution of that data.
+This is a numerical research implementation, not a religious authority; for
+actual prayer scheduling or fasting, prefer the current confirmed calendar of
+your mosque, verify timing and privacy, and report discrepancies. Basic audit
+success alone does not establish source accuracy.

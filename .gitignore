@@ -77,3 +77,10 @@ __pycache__/
 !.env.example
 private-reference/
 private-reports/
+
+# Third-party reference and personal calendar/audio assets must remain local.
+*.csv
+*.ics
+*.pdf
+*.mp3
+*.wav
