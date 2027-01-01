@@ -60,3 +60,20 @@ fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
+
+# JavaScript, TypeScript, Kotlin and generated artifacts
+node_modules/
+*.tgz
+dist/
+build/
+.gradle/
+.kotlin/
+.swiftpm/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+!.env.example
+private-reference/
+private-reports/

@@ -1,0 +1,47 @@
+{
+  "name": "berlin-unified-prayer-times",
+  "version": "0.1.0",
+  "description": "Berlin unified prayer times \u2014 cross-language package infrastructure",
+  "type": "module",
+  "license": "MIT",
+  "author": "Bassem Tourky",
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    "types": "./src/index.d.ts",
+    "import": "./src/index.mjs",
+    "default": "./src/index.mjs"
+  },
+  "types": "./src/index.d.ts",
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check src/index.mjs && npm test && npm run test:types",
+    "test:types": "tsc -p tsconfig.json"
+  },
+  "keywords": [
+    "prayer-times",
+    "berlin",
+    "adhan",
+    "takdir",
+    "astronomy"
+  ],
+  "sideEffects": false,
+  "devDependencies": {
+    "typescript": "5.9.3"
+  },
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/embassem/berlin-unified-prayer-times.git"
+  },
+  "bugs": {
+    "url": "https://github.com/embassem/berlin-unified-prayer-times/issues"
+  },
+  "homepage": "https://github.com/embassem/berlin-unified-prayer-times"
+}
