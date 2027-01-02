@@ -13,16 +13,16 @@ public enum BerlinPrayerTimes {
 
     /// Default mode is the date-specific independent approximation. Explicit
     /// reconstruction mode is valid only for the published 2027 Berlin calendar.
-    public static func calculateYear(_ year: Int, mode: CalculationMode = .publishedCriteria) throws -> AnnualResult {
+    public static func calculateYear(_ year: Int, mode: CalculationMode = .calculated) throws -> AnnualResult {
         try validateYear(year)
         switch mode {
-        case .publishedCriteria: return try criteriaYear(year)
-        case .reconstructed2027: return try reconstructionYear(year)
+        case .calculated: return try criteriaYear(year)
+        case .corrected: return try reconstructionYear(year)
         }
     }
 
     /// The date must be a strict Gregorian YYYY-MM-DD in Europe/Berlin.
-    public static func calculateDay(_ date: String, mode: CalculationMode = .publishedCriteria) throws -> PrayerDay {
+    public static func calculateDay(_ date: String, mode: CalculationMode = .calculated) throws -> PrayerDay {
         let utcDate = try CivilDate.parse(date)
         let year = CivilDate.calendar().component(.year, from: utcDate)
         let annual = try calculateYear(year, mode: mode)
@@ -151,7 +151,7 @@ public enum BerlinPrayerTimes {
             }
             days.append(try decorate(start.addingTimeInterval(Double(i) * CivilDate.secondsPerDay), values: values, modes: modes))
         }
-        return AnnualResult(year: year, timeZone: timeZone, mode: .reconstructed2027,
+        return AnnualResult(year: year, timeZone: timeZone, mode: .corrected,
                             profile: templateVersion, days: days, summerRatio: ratio,
                             sourceSolarYear: sourceYear, transitions: nil)
     }
@@ -206,7 +206,7 @@ public enum BerlinPrayerTimes {
             try decorate(first.addingTimeInterval(Double($0.offset) * CivilDate.secondsPerDay),
                          values: $0.element, modes: statuses[$0.offset])
         }
-        return AnnualResult(year: year, timeZone: timeZone, mode: .publishedCriteria,
+        return AnnualResult(year: year, timeZone: timeZone, mode: .calculated,
                             profile: "independent-approximation", days: days, summerRatio: ratio,
                             sourceSolarYear: nil, transitions: transitions)
     }

@@ -138,3 +138,25 @@ final class PrayersTests: XCTestCase {
         }
     }
 }
+
+final class LookupTests: XCTestCase {
+    func testLookups() throws {
+        let api = BerlinPrayerTimes.self
+        let date = "2027-01-15"
+        let day = try api.getDay(date)
+        XCTAssertEqual(day.map(\.time), ["06:07","08:04","12:21","14:06","16:28","18:11"])
+        XCTAssertEqual(try api.getPrayer(date, .fajr).instant, ISO8601DateFormatter().date(from: "2027-01-15T05:07:00Z"))
+        XCTAssertEqual(try api.getPrayers(date, [.isha,.fajr]), [day[5], day[0]])
+        XCTAssertEqual(day[0].profile, api.getSupportedData().verifiedProfiles[2027])
+        XCTAssertEqual(CalculationMode(rawValue: "reconstructed-2027"), .corrected)
+        XCTAssertEqual(try api.getDay(date, mode: .calculated)[0].time, try api.calculateDay(date).times[.fajr])
+        XCTAssertEqual(try api.getRange("2028-02-28","2028-03-01").count, 3)
+        let dst = try api.getRange("2027-03-27","2027-03-28")
+        XCTAssertEqual(dst.map { String($0[2].time.prefix(2)) }, ["12","13"])
+        XCTAssertThrowsError(try api.getPrayers(date, []))
+        XCTAssertThrowsError(try api.getPrayers(date, [.isha,.isha]))
+        XCTAssertThrowsError(try api.getRange(date, "2028-01-01", mode: .corrected))
+        XCTAssertThrowsError(try api.getRange(date, "2027-01-01"))
+        XCTAssertThrowsError(try api.getDay("2027-02-29"))
+    }
+}

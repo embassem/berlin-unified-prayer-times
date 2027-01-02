@@ -5,8 +5,20 @@ import Foundation
 /// criteria, not an authorized timetable. The second reconstructs the published
 /// Berlin 2027 calendar and is not portable to other years.
 public enum CalculationMode: String, Codable, Sendable {
-    case publishedCriteria = "published-criteria"
-    case reconstructed2027 = "reconstructed-2027"
+    case calculated, corrected
+
+    @available(*, deprecated, renamed: "calculated")
+    public static let publishedCriteria = Self.calculated
+    @available(*, deprecated, renamed: "corrected")
+    public static let reconstructed2027 = Self.corrected
+
+    public init?(rawValue: String) {
+        switch rawValue {
+        case "calculated", "published-criteria": self = .calculated
+        case "corrected", "reconstructed-2027": self = .corrected
+        default: return nil
+        }
+    }
 }
 
 /// The order of these cases is chronological. Sunrise is not an adhan event.

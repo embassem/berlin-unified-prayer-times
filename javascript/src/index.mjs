@@ -107,3 +107,57 @@ export function auditCalendar(reference,year){
  }
  return {passesBasicTimeZoneGate:failure.length===0,failure,warnings};
 }
+
+export const Prayer = Object.freeze({
+  Fajr: 'fajr', Sunrise: 'sunrise', Dhuhr: 'dhuhr', Asr: 'asr', Maghrib: 'maghrib', Isha: 'isha'
+});
+export const CalculationMode = Object.freeze({Calculated: 'calculated', Corrected: 'corrected'});
+const verifiedProfiles = Object.freeze({2027: TEMPLATE_VERSION});
+
+export function getSupportedPrayers() { return PRAYERS; }
+export function getSupportedData() {
+  return {prayers: PRAYERS, location: LOCATION, years: {min: 1900, max: 2100},
+    modes: Object.values(CalculationMode), verifiedProfiles};
+}
+
+function localYear(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) || iso(Date.parse(date)) !== date)
+    throw new RangeError('Invalid Berlin date');
+  const year = Number(date.slice(0, 4));
+  validateYear(year);
+  return year;
+}
+
+export function getRange(start, end, mode) {
+  const first = localYear(start), last = localYear(end);
+  if (start > end) throw new RangeError('Reversed range');
+  if (mode !== undefined && !Object.values(CalculationMode).includes(mode))
+    throw new RangeError('Unknown calculation mode');
+  if (mode === CalculationMode.Corrected) {
+    for (let year = first; year <= last; year++) {
+      if (!verifiedProfiles[year]) throw new RangeError('No corrected profile for ' + year);
+    }
+  }
+  const result = [];
+  for (let year = first; year <= last; year++) {
+    const actual = mode ?? (verifiedProfiles[year] ? CalculationMode.Corrected : CalculationMode.Calculated);
+    const annual = calculateBerlinYear(year, {mode: actual === CalculationMode.Corrected ? 'reconstructed-2027' : 'published-criteria'});
+    for (const day of annual.days) {
+      if (day.date < start || day.date > end) continue;
+      result.push(PRAYERS.map(prayer => ({
+        date: day.date, prayer, time: day.times[prayer], instant: day.instants[prayer],
+        status: day.status[prayer], mode: actual, profile: annual.profile
+      })));
+    }
+  }
+  return result;
+}
+
+export function getDay(date, mode) { return getRange(date, date, mode)[0]; }
+export function getPrayers(date, selected, mode) {
+  if (!Array.isArray(selected) || !selected.length || new Set(selected).size !== selected.length ||
+      !Array.from(selected).every(p => PRAYERS.includes(p))) throw new RangeError('Expected unique prayers');
+  const day = getDay(date, mode);
+  return selected.map(p => day[PRAYERS.indexOf(p)]);
+}
+export function getPrayer(date, prayer, mode) { return getPrayers(date, [prayer], mode)[0]; }

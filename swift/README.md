@@ -4,6 +4,40 @@ A native Swift Package for the Berlin-specific reconstruction and published-crit
 
 See the repository's main README and methodology/references for the source declarations, 16° update, fitting process, and accuracy limitations. This is not a certified official timetable.
 
+## Lookup API
+
+```swift
+import BerlinPrayerTimes
+let date = "2027-01-15"
+let day = try BerlinPrayerTimes.getDay(date)
+let dawn = try BerlinPrayerTimes.getPrayer(date, .fajr, mode: .corrected)
+let pair = try BerlinPrayerTimes.getPrayers(date, [.isha, .fajr])
+let days = try BerlinPrayerTimes.getRange(date, "2027-01-17", mode: .calculated)
+let support = BerlinPrayerTimes.getSupportedData()
+let prayers = BerlinPrayerTimes.getSupportedPrayers()
+```
+
+Each day is an ordered list of six events including sunrise. Each event carries
+`date`, `prayer`, Berlin local `time`, UTC `instant`, `status`, effective `mode` and
+`profile`. For example, corrected Fajr on 2027-01-15 is 06:07 (05:07 UTC).
+Selections preserve caller order and reject empty lists, duplicates and unknown
+values. Ranges return one list per day in chronological order, including both
+endpoints, with one calculation per year. Use valid Gregorian Berlin dates
+(YYYY-MM-DD or Kotlin LocalDate) in 1900–2100. Reversed ranges fail.
+
+Omit the final mode to use **corrected** for verified years and **calculated**
+elsewhere, independently per year. Explicit corrected requests fail before
+calculation if any year lacks a profile. `getSupportedPrayers()` lists selectors.
+`getSupportedData()` reports the Berlin coordinates, Europe/Berlin zone, years,
+modes and `verifiedProfiles` mapping 2027 to `berlin-2027-reconstruction-v1`.
+That fit matched both published tables exactly. It cannot predict later tables.
+Calculated is approximate (91.14% exact in 2027, maximum difference two minutes).
+
+Legacy day/year calls still default to calculated. Older names
+`published-criteria` and `reconstructed-2027` correspond to `calculated` and
+`corrected` respectively. Swift accepts old spellings but emits the new raw
+values. JavaScript and Kotlin retain their legacy Mode for old calls.
+
 ## Use
 
 Add the repository root or local `swift` directory as an Xcode package dependency, or from another package use `.package(path: "../berlin-unified-prayer-times")` and the product `BerlinPrayerTimes`. A root manifest is provided for normal Git-based SwiftPM dependency once this repository is actually published.
@@ -18,7 +52,7 @@ print(day.times[.fajr]!, day.instants[.fajr]!)
 
 // Explicitly opt into the reconstructed 2027 calendar.
 let reconstructed = try BerlinPrayerTimes.calculateDay(
-    "2027-06-21", mode: .reconstructed2027
+    "2027-06-21", mode: .corrected
 )
 print(reconstructed.times[.isha]!) // expected: 22:52
 // Sunrise is data/display only and must not trigger a sixth adhan.

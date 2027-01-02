@@ -67,3 +67,24 @@ class BerlinPrayerTimesTest {
         assertFailsWith<IllegalArgumentException> { BerlinPrayerTimes.parseCalendarCsv(valid.replace("2028-02-29", "2028-02-28"), 2028) }
     }
 }
+
+class LookupTest {
+    @Test fun lookup() = with(BerlinPrayerTimes) {
+        val date = LocalDate(2027, 1, 15)
+        val day = getDay(date)
+        assertEquals(listOf("06:07","08:04","12:21","14:06","16:28","18:11"), day.map { it.time.toString() })
+        assertEquals("2027-01-15T05:07:00Z", getPrayer(date, Prayer.FAJR).instant.toString())
+        assertEquals(listOf(day.last(), day.first()), getPrayers(date, listOf(Prayer.ISHA, Prayer.FAJR)))
+        assertEquals(getSupportedData().verifiedProfiles[2027], day.first().profile)
+        assertEquals(CalculationMode.CORRECTED, day.first().mode)
+        assertEquals(calculateBerlinDay(date).times[Prayer.FAJR], getPrayer(date, Prayer.FAJR, CalculationMode.CALCULATED).time)
+        assertEquals(3, getRange(LocalDate(2028,2,28), LocalDate(2028,3,1)).size)
+        val dst = getRange(LocalDate(2027,3,27), LocalDate(2027,3,28))
+        assertEquals(1, dst.last()[2].time.hour - dst.first()[2].time.hour)
+        assertFailsWith<IllegalArgumentException> { getPrayers(date, emptyList()) }
+        assertFailsWith<IllegalArgumentException> { getPrayers(date, listOf(Prayer.ISHA, Prayer.ISHA)) }
+        assertFailsWith<IllegalArgumentException> { getRange(date, LocalDate(2028,1,1), CalculationMode.CORRECTED) }
+        assertFailsWith<IllegalArgumentException> { getRange(date, LocalDate(2026,1,1)) }
+        Unit
+    }
+}
