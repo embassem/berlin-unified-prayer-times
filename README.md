@@ -62,6 +62,8 @@ events.
 
 ## Repository layout
 
+- [Optional Google Apps Script helper](scripts/google-apps-script/) connects an existing calendar to Alexa via Voice Monkey v3. It runs independently of the libraries.
+
 - [`javascript/`](javascript/README.md) — JavaScript ESM library and TypeScript declarations.
 - [`swift/`](swift/README.md) — native Swift package (root manifest supports SwiftPM Git dependencies).
 - [`kotlin/`](kotlin/README.md) — Kotlin Multiplatform library.
