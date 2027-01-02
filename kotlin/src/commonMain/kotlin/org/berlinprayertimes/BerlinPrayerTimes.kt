@@ -15,6 +15,21 @@ import kotlin.math.abs
 enum class Prayer(val wireName: String) {
     FAJR("fajr"), SUNRISE("sunrise"), DHUHR("dhuhr"), ASR("asr"), MAGHRIB("maghrib"), ISHA("isha")
 }
+enum class CalculationMode(val wireName: String) {
+    CALCULATED("calculated"), CORRECTED("corrected")
+}
+
+data class SupportedData(
+    val prayers: List<Prayer>, val location: Position, val years: IntRange,
+    val modes: List<CalculationMode>, val verifiedProfiles: Map<Int, String>
+)
+
+data class PrayerEvent(
+    val date: LocalDate, val prayer: Prayer, val time: LocalTime, val instant: Instant,
+    val status: Status, val mode: CalculationMode, val profile: String
+)
+
+/** Legacy annual and day API wire names. */
 enum class Mode(val wireName: String) {
     PUBLISHED_CRITERIA("published-criteria"), RECONSTRUCTED_2027("reconstructed-2027");
     companion object {
@@ -59,6 +74,43 @@ object BerlinPrayerTimes {
         Prayer.ASR to 4, Prayer.MAGHRIB to 7, Prayer.ISHA to 0
     )
     const val TEMPLATE_VERSION = "berlin-2027-reconstruction-v1"
+
+    fun getSupportedPrayers() = Prayer.entries.toList()
+
+    fun getSupportedData() = SupportedData(
+        getSupportedPrayers(), location, 1900..2100, CalculationMode.entries, mapOf(2027 to TEMPLATE_VERSION)
+    )
+
+    fun getPrayer(date: LocalDate, prayer: Prayer, mode: CalculationMode? = null) =
+        getPrayers(date, listOf(prayer), mode).single()
+
+    fun getPrayers(date: LocalDate, selected: List<Prayer>, mode: CalculationMode? = null): List<PrayerEvent> {
+        require(selected.isNotEmpty() && selected.distinct().size == selected.size) { "Expected unique prayers" }
+        val events = getDay(date, mode).associateBy { it.prayer }
+        return selected.map { events.getValue(it) }
+    }
+
+    fun getDay(date: LocalDate, mode: CalculationMode? = null) = getRange(date, date, mode).single()
+
+    fun getRange(start: LocalDate, end: LocalDate, mode: CalculationMode? = null): List<List<PrayerEvent>> {
+        validateYear(start.year)
+        validateYear(end.year)
+        require(start <= end) { "Reversed range" }
+        val years = start.year..end.year
+        val profiles = getSupportedData().verifiedProfiles
+        require(mode != CalculationMode.CORRECTED || years.all { it in profiles }) { "Missing corrected profile" }
+        return years.flatMap { year ->
+            val corrected = mode == CalculationMode.CORRECTED || (mode == null && year in profiles)
+            val actual = if (corrected) CalculationMode.CORRECTED else CalculationMode.CALCULATED
+            val annual = calculateBerlinYear(year, if (corrected) Mode.RECONSTRUCTED_2027 else Mode.PUBLISHED_CRITERIA)
+            annual.days.filter { it.date in start..end }.map { day ->
+                Prayer.entries.map { prayer ->
+                    PrayerEvent(day.date, prayer, day.times.getValue(prayer), day.instants.getValue(prayer),
+                        day.status.getValue(prayer), actual, annual.profile)
+                }
+            }
+        }
+    }
 
     private fun LocalDate.plusDays(days: Long): LocalDate = LocalDate.fromEpochDays(toEpochDays() + days)
 

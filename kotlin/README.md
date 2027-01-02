@@ -4,9 +4,45 @@ Native Kotlin Multiplatform implementation of the independent Berlin prayer-time
 
 The calculation uses the shared `../javascript/src/template-profile.json` coefficients; `TemplateProfile.kt` mirrors those constants while parity tests verify the results for every day. See the [repository README](../README.md) and [documentation](../docs/) for provenance, limitations and the published criteria.
 
-- `PUBLISHED_CRITERIA` is the date-specific astronomical approximation for the requested Berlin year. It is the default.
+- `PUBLISHED_CRITERIA` is the date-specific astronomical approximation for the requested Berlin year. It is the legacy default.
 - `RECONSTRUCTED_2027` is the separately calibrated reproduction of the published 2027 timetable. It explicitly rejects all other years.
 - Five adhan events and six calendar events (including sunrise) are distinct. All times are rounded once, and the Berlin IANA time zone determines the offset, including DST on the actual date.
+
+## Lookup API
+
+```kotlin
+import kotlinx.datetime.LocalDate
+import org.berlinprayertimes.*
+
+val date = LocalDate(2027, 1, 15)
+val day = BerlinPrayerTimes.getDay(date)
+val dawn = BerlinPrayerTimes.getPrayer(date, Prayer.FAJR, CalculationMode.CORRECTED)
+val pair = BerlinPrayerTimes.getPrayers(date, listOf(Prayer.ISHA, Prayer.FAJR))
+val days = BerlinPrayerTimes.getRange(date, LocalDate(2027, 1, 17), CalculationMode.CALCULATED)
+val support = BerlinPrayerTimes.getSupportedData()
+val prayers = BerlinPrayerTimes.getSupportedPrayers()
+```
+
+Each day is an ordered list of six events including sunrise. Each event carries
+`date`, `prayer`, Berlin local `time`, UTC `instant`, `status`, effective `mode` and
+`profile`. For example, corrected Fajr on 2027-01-15 is 06:07 (05:07 UTC).
+Selections preserve caller order and reject empty lists, duplicates and unknown
+values. Ranges return one list per day in chronological order, including both
+endpoints, with one calculation per year. Use valid Gregorian Berlin dates
+(YYYY-MM-DD or Kotlin LocalDate) in 1900–2100. Reversed ranges fail.
+
+Omit the final mode to use **corrected** for verified years and **calculated**
+elsewhere, independently per year. Explicit corrected requests fail before
+calculation if any year lacks a profile. `getSupportedPrayers()` lists selectors.
+`getSupportedData()` reports the Berlin coordinates, Europe/Berlin zone, years,
+modes and `verifiedProfiles` mapping 2027 to `berlin-2027-reconstruction-v1`.
+That fit matched both published tables exactly. It cannot predict later tables.
+Calculated is approximate (91.14% exact in 2027, maximum difference two minutes).
+
+Legacy day/year calls still default to calculated. Older names
+`published-criteria` and `reconstructed-2027` correspond to `calculated` and
+`corrected` respectively. Swift accepts old spellings but emits the new raw
+values. JavaScript and Kotlin retain their legacy Mode for old calls.
 
 ## Usage
 

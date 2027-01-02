@@ -5,12 +5,39 @@ model, published criteria, and explicit fitted profile across JavaScript /
 TypeScript, Swift and Kotlin. **Not an official mosque, MAWAQIT, Diyanet,
 ECFR or IGGÖ product.**
 
-## What this library actually does
+## Lookup API
+
+See the [JS/TS](javascript/README.md#lookup-api), [Swift](swift/README.md#lookup-api)
+and [Kotlin](kotlin/README.md#lookup-api) examples for `getDay`, `getPrayer`,
+`getPrayers` and `getRange`.
+
+Each day is an ordered list of six events including sunrise. Each event carries
+`date`, `prayer`, Berlin local `time`, UTC `instant`, `status`, effective `mode` and
+`profile`. For example, corrected Fajr on 2027-01-15 is 06:07 (05:07 UTC).
+Selections preserve caller order and reject empty lists, duplicates and unknown
+values. Ranges return one list per day in chronological order, including both
+endpoints, with one calculation per year. Use valid Gregorian Berlin dates
+(YYYY-MM-DD or Kotlin LocalDate) in 1900–2100. Reversed ranges fail.
+
+Omit the final mode to use **corrected** for verified years and **calculated**
+elsewhere, independently per year. Explicit corrected requests fail before
+calculation if any year lacks a profile. `getSupportedPrayers()` lists selectors.
+`getSupportedData()` reports the Berlin coordinates, Europe/Berlin zone, years,
+modes and `verifiedProfiles` mapping 2027 to `berlin-2027-reconstruction-v1`.
+That fit matched both published tables exactly. It cannot predict later tables.
+Calculated is approximate (91.14% exact in 2027, maximum difference two minutes).
+
+Legacy day/year calls still default to calculated. Older names
+`published-criteria` and `reconstructed-2027` correspond to `calculated` and
+`corrected` respectively. Swift accepts old spellings but emits the new raw
+values. JavaScript and Kotlin retain their legacy Mode for old calls.
+
+## Calculation modes
 
 | Mode | Purpose |
 |---|---|
-| `published-criteria` (default) | Date-specific solar calculation and high-latitude estimation based on the published European principles. The exact software interpolation is not published; this is an independent approximation. |
-| `reconstructed-2027` | Mathematically reconstructs the six values on every date of the independently downloaded 2027 Berlin mosque calendar. Includes a 2023 solar template, one small shared seasonal ephemeris fit and four linear transition segments. No per-day fixes or table lookup. Restricted to 2027. |
+| `calculated` | Date-specific solar calculation and high-latitude estimation based on the published European principles. The exact software interpolation is not published; this is an independent approximation. |
+| `corrected` | Mathematically reconstructs the six values on every date of the independently downloaded 2027 Berlin mosque calendar. Includes a 2023 solar template, one small shared seasonal ephemeris fit and four linear transition segments. No per-day fixes or table lookup. Restricted to 2027. |
 
 Both return civil times in Europe/Berlin, UTC instants and origin/status for each
 prayer. Sunrise is included in the six values, but excluded from the five adhan
@@ -34,6 +61,8 @@ events.
   precise official implementation or future dates have been recovered.
 
 ## Repository layout
+
+- [Optional Google Apps Script helper](scripts/google-apps-script/) connects an existing calendar to Alexa via Voice Monkey v3. It runs independently of the libraries.
 
 - [`javascript/`](javascript/README.md) — JavaScript ESM library and TypeScript declarations.
 - [`swift/`](swift/README.md) — native Swift package (root manifest supports SwiftPM Git dependencies).
